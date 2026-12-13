@@ -1,0 +1,11 @@
+# TalentLink | Project charter
+
+**Problem.** The current learning portal is hard to use on a phone, and the team cannot reliably tell who attended in-person training. TalentLink should give employees one place to sign in, see assigned learning and check in to a cohort.
+
+**First release.** Email and password sign-in using Firebase Auth, with a biometric gate for a returning user's existing session. Firestore holds profiles, learning progress and check-ins. Employees can select a profile photo, browse a test cohort catalog served over HTTP, and see the cohort location on a map. The app asks for foreground location at check-in, gives a clear fallback if permission is denied, and records a check-in only after the location and time checks pass.
+
+**Architecture.** Organize features by auth, learning, profile and check-in. Keep Flutter and BLoC in presentation, domain policy and repository contracts in plain Dart, and plugins, JSON and Firebase in data. Wire constructors at one application entry point. Security rules must prevent one employee reading or writing another's data. A phone location is useful for the demo, but is not proof of attendance in production; a production rollout would need a server check and a way to handle false denials.
+
+**Acceptance checks.** Measure cold launch to the login screen on actual test devices. Confirm real-time progress with two sessions, test biometric lock and fallback, exercise camera and gallery, and check the location flow inside and outside the allowed radius. Confirm clean Android and iOS builds. Record a 3–5 minute demo of the actual app, including biometric sign-in, check-in and image upload; include a 3–5 page technical report, 8–10 slides, and a viewable source repository.
+
+**Open setup.** Use synthetic demo accounts and locations in a separate Firebase project. The check-in radius, time window, seed schema and retention period need a confirmed demo configuration, not production assumptions. Confirm how to store profile photos and restrict reads before connecting any real employees. The discovery recording has not yet yielded a readable transcript; its content is not represented in this charter. Native tests and the demo have not been run.
