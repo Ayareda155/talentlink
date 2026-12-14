@@ -1,44 +1,61 @@
 import 'dart:async';
 
+import '../../../auth/data/datasources/demo_store.dart';
 import '../../domain/entities/learning_module.dart';
 import '../models/module_progress_model.dart';
 import 'progress_data_source.dart';
 
-/// In-memory progress used in demo mode. Seeded with two completed modules so
-/// the dashboard shows a realistic starting point.
+/// Demo progress, scoped per learner so a brand-new account starts empty and
+/// never inherits another account's completed modules. Kept in [DemoStore] so
+/// a page refresh does not wipe it either.
 class DemoProgressDataSource implements ProgressDataSource {
-  DemoProgressDataSource() {
-    _seed();
-  }
+  DemoProgressDataSource({DemoStore? store}) : _store = store;
 
-  final StreamController<List<ModuleProgress>> _controller =
-      StreamController<List<ModuleProgress>>.broadcast();
-  final Map<String, ModuleProgress> _state = {};
+  final DemoStore? _store;
+  final Map<String, Map<String, ModuleProgress>> _byUser = {};
+  final StreamController<void> _changes = StreamController<void>.broadcast();
 
-  void _seed() {
-    final seeded = ['mod-01', 'mod-02'];
-    for (final id in seeded) {
-      _state[id] = ModuleProgressModel(
-        moduleId: id,
-        completed: true,
-        completedAt: DateTime.now().subtract(const Duration(days: 3)),
-      ).toEntity();
-    }
+  Map<String, ModuleProgress> _stateFor(String userId) {
+    return _byUser.putIfAbsent(userId, () {
+      final saved = _store?.progress(userId) ?? const <String, String>{};
+      return saved.map(
+        (moduleId, iso) => MapEntry(
+          moduleId,
+          ModuleProgressModel(
+            moduleId: moduleId,
+            completed: true,
+            completedAt: DateTime.tryParse(iso),
+          ).toEntity(),
+        ),
+      );
+    });
   }
 
   @override
   Stream<List<ModuleProgress>> watch(String userId) async* {
-    yield _state.values.toList();
-    yield* _controller.stream;
+    yield _stateFor(userId).values.toList();
+    yield* _changes.stream.map((_) => _stateFor(userId).values.toList());
   }
 
   @override
   Future<void> markComplete(String userId, String moduleId, DateTime at) async {
-    _state[moduleId] = ModuleProgressModel(
+    _stateFor(userId)[moduleId] = ModuleProgressModel(
       moduleId: moduleId,
       completed: true,
       completedAt: at,
     ).toEntity();
-    _controller.add(_state.values.toList());
+    final store = _store;
+    if (store != null) {
+      await store.saveProgress(
+        userId,
+        _stateFor(userId).map(
+          (key, value) => MapEntry(
+            key,
+            value.completedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
+          ),
+        ),
+      );
+    }
+    _changes.add(null);
   }
 }

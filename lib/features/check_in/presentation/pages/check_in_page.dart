@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../learning/domain/entities/cohort_session.dart';
+import '../../domain/services/check_in_policy.dart';
 import '../../domain/usecases/check_in_to_session.dart';
 import '../bloc/check_in_bloc.dart';
 import '../bloc/check_in_event.dart';
@@ -25,6 +27,7 @@ class CheckInPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final opensAt = session.startsAt.subtract(AppConfig.checkInOpensBefore);
     return BlocProvider(
       create: (context) => CheckInBloc(
         getIt<CheckInToSession>(),
@@ -40,6 +43,7 @@ class CheckInPage extends StatelessWidget {
         body: BlocBuilder<CheckInBloc, CheckInState>(
           builder: (context, state) {
             final checkedIn = alreadyCheckedIn || (state.decision?.allowed ?? false);
+            final userPosition = state.fix?.coordinate;
             return ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -47,8 +51,31 @@ class CheckInPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text('${session.venueName} · ${session.trainer}',
                     style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Check-in window: ${CheckInPolicy.clock(opensAt)} to '
+                  '${CheckInPolicy.clock(session.startsAt.add(AppConfig.checkInClosesAfter))}',
+                  style: theme.textTheme.bodySmall,
+                ),
                 const SizedBox(height: 16),
-                VenueMapPreview(session: session),
+                VenueMapPreview(session: session, userPosition: userPosition),
+                if (state.fix?.approximate ?? false) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, size: 16, color: theme.colorScheme.outline),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          state.fix?.note ??
+                              'This is an approximate position, not your GPS fix.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 16),
                 _StatusCard(state: state, radius: session.radiusMeters),
                 const SizedBox(height: 20),
@@ -91,7 +118,7 @@ class _StatusCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final decision = state.decision;
     final (IconData icon, Color color, String text) = switch (state.status) {
-      CheckInStatus.locating => (Icons.my_location, colors.primary, 'Reading your GPS position…'),
+      CheckInStatus.locating => (Icons.my_location, colors.primary, 'Reading your position…'),
       CheckInStatus.error => (Icons.error_outline, colors.error, state.errorMessage ?? 'Check-in failed.'),
       CheckInStatus.done when decision != null => (
           decision.allowed ? Icons.check_circle : Icons.info_outline,

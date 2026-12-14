@@ -1,5 +1,5 @@
-import '../../../../core/utils/geo.dart';
+import '../../domain/entities/location_fix.dart';
 
 abstract interface class LocationDataSource {
-  Future<GeoCoordinate> currentPosition();
+  Future<LocationFix> currentPosition();
 }

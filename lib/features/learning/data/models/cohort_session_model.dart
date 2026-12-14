@@ -14,6 +14,7 @@ class CohortSessionModel {
     required this.startsAt,
     required this.endsAt,
     required this.radiusMeters,
+    this.imageAsset,
   });
 
   final String id;
@@ -25,6 +26,7 @@ class CohortSessionModel {
   final DateTime startsAt;
   final DateTime endsAt;
   final double radiusMeters;
+  final String? imageAsset;
 
   factory CohortSessionModel.fromJson(Map<String, dynamic> json) {
     return CohortSessionModel(
@@ -37,6 +39,7 @@ class CohortSessionModel {
       startsAt: DateTime.parse(json['starts_at'] as String),
       endsAt: DateTime.parse(json['ends_at'] as String),
       radiusMeters: (json['radius_meters'] as num?)?.toDouble() ?? 150,
+      imageAsset: json['image'] as String?,
     );
   }
 
@@ -49,5 +52,6 @@ class CohortSessionModel {
         startsAt: startsAt,
         endsAt: endsAt,
         radiusMeters: radiusMeters,
+        imageAsset: imageAsset,
       );
 }

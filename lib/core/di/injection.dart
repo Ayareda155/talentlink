@@ -58,8 +58,9 @@ Future<void> configureDependencies({bool useFirebase = AppConfig.useFirebase}) a
     firestoreCheckIns = FirestoreCheckInDataSource(FirebaseFirestore.instance);
     demoCheckIns = null;
   } else {
-    authDataSource = DemoAuthDataSource(store: await DemoStore.open());
-    progressDataSource = DemoProgressDataSource();
+    final store = await DemoStore.open();
+    authDataSource = DemoAuthDataSource(store: store);
+    progressDataSource = DemoProgressDataSource(store: store);
     catalogueDataSource = const MockRestCatalogueDataSource();
     locationDataSource = const DemoLocationDataSource();
     firestoreCheckIns = null;

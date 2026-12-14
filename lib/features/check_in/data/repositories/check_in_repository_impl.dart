@@ -1,5 +1,5 @@
-import '../../../../core/utils/geo.dart';
 import '../../domain/entities/check_in.dart';
+import '../../domain/entities/location_fix.dart';
 import '../../domain/repositories/check_in_repository.dart';
 import '../datasources/demo_check_in_data_source.dart';
 import '../datasources/firestore_check_in_data_source.dart';
@@ -17,7 +17,7 @@ class CheckInRepositoryImpl implements CheckInRepository {
   final DemoCheckInDataSource? demo;
 
   @override
-  Future<GeoCoordinate> currentPosition() => _location.currentPosition();
+  Future<LocationFix> currentPosition() => _location.currentPosition();
 
   @override
   Future<void> save(CheckInRecord record) async {

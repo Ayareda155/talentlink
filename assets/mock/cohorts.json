@@ -9,7 +9,8 @@
       "longitude": 31.2569,
       "starts_at": "2026-12-15T10:00:00+02:00",
       "ends_at": "2026-12-15T12:00:00+02:00",
-      "radius_meters": 150
+      "radius_meters": 150,
+      "image": "assets/images/event_flutter_code.jpg"
     },
     {
       "id": "cohort-alex-02",
@@ -20,7 +21,8 @@
       "longitude": 29.9187,
       "starts_at": "2026-12-17T09:30:00+02:00",
       "ends_at": "2026-12-17T11:30:00+02:00",
-      "radius_meters": 120
+      "radius_meters": 120,
+      "image": "assets/images/event_alexandria.jpg"
     },
     {
       "id": "cohort-remote-03",
@@ -31,7 +33,8 @@
       "longitude": 55.3793,
       "starts_at": "2026-12-20T13:00:00+04:00",
       "ends_at": "2026-12-20T15:00:00+04:00",
-      "radius_meters": 200
+      "radius_meters": 200,
+      "image": "assets/images/event_dubai.jpg"
     }
   ]
 }

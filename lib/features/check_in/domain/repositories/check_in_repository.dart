@@ -1,8 +1,8 @@
-import '../../../../core/utils/geo.dart';
 import '../entities/check_in.dart';
+import '../entities/location_fix.dart';
 
 abstract interface class CheckInRepository {
-  Future<GeoCoordinate> currentPosition();
+  Future<LocationFix> currentPosition();
 
   Future<void> save(CheckInRecord record);
 

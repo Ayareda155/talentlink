@@ -14,6 +14,7 @@ class CohortSession extends Equatable {
     required this.startsAt,
     required this.endsAt,
     this.radiusMeters = AppConfig.defaultCheckInRadiusMeters,
+    this.imageAsset,
   });
 
   final String id;
@@ -25,6 +26,10 @@ class CohortSession extends Equatable {
   final DateTime endsAt;
   final double radiusMeters;
 
+  /// Bundled cover image for the event card. Free-licensed pictures live in
+  /// assets/images and are credited in CREDITS.md.
+  final String? imageAsset;
+
   bool get isOpen => isOpenAt(DateTime.now());
 
   /// Whether check-in is inside the window for a given moment.
@@ -33,6 +38,15 @@ class CohortSession extends Equatable {
       moment.isBefore(startsAt.add(AppConfig.checkInClosesAfter));
 
   @override
-  List<Object?> get props =>
-      [id, title, trainer, venueName, location, startsAt, endsAt, radiusMeters];
+  List<Object?> get props => [
+        id,
+        title,
+        trainer,
+        venueName,
+        location,
+        startsAt,
+        endsAt,
+        radiusMeters,
+        imageAsset,
+      ];
 }

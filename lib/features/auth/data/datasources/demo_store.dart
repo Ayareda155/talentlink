@@ -30,6 +30,7 @@ class DemoStore {
   static const String _accountsKey = 'talentlink.demo.accounts';
   static const String _sessionKey = 'talentlink.demo.session';
   static const String _photoPrefix = 'talentlink.demo.photo.';
+  static const String _progressPrefix = 'talentlink.demo.progress.';
 
   final SharedPreferences _prefs;
 
@@ -84,4 +85,20 @@ class DemoStore {
     }
     await _prefs.setString('$_photoPrefix$email', base64Encode(bytes));
   }
+
+  /// Completed modules for one learner, as moduleId -> ISO completion time.
+  /// Keyed by user id so two accounts on the same browser never share progress.
+  Map<String, String> progress(String userId) {
+    final raw = _prefs.getString('$_progressPrefix$userId');
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map((key, value) => MapEntry(key, value as String));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> saveProgress(String userId, Map<String, String> values) =>
+      _prefs.setString('$_progressPrefix$userId', jsonEncode(values));
 }

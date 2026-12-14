@@ -14,6 +14,9 @@ class CheckInPolicy {
   final Duration opensBefore;
   final Duration closesAfter;
 
+  static String clock(DateTime time) =>
+      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
   CheckInDecision evaluate({
     required CohortSession session,
     required GeoCoordinate position,
@@ -33,25 +36,34 @@ class CheckInPolicy {
     final closesAt = session.startsAt.add(closesAfter);
 
     if (now.isBefore(opensAt)) {
+      final minutes = opensAt.difference(now).inMinutes;
+      final wait = minutes >= 60
+          ? '${(minutes / 60).floor()} h ${minutes % 60} min'
+          : '$minutes min';
       return CheckInDecision.rejected(
         CheckInRejection.tooEarly,
         distance,
-        'Check-in opens 30 minutes before the session starts.',
+        'Check-in has not opened yet. It opens at ${clock(opensAt)}, '
+        '${opensBefore.inMinutes} minutes before the session starts (in about $wait).',
       );
     }
     if (now.isAfter(closesAt)) {
       return CheckInDecision.rejected(
         CheckInRejection.tooLate,
         distance,
-        'Check-in closed 30 minutes after the session started.',
+        'Check-in closed at ${clock(closesAt)}, ${closesAfter.inMinutes} minutes '
+        'after the session started.',
       );
     }
     if (distance > session.radiusMeters) {
       final rounded = distance.round();
+      final readable = rounded >= 1000
+          ? '${(rounded / 1000).toStringAsFixed(1)} km'
+          : '$rounded m';
       return CheckInDecision.rejected(
         CheckInRejection.tooFar,
         distance,
-        'You are $rounded m from the venue. Move within '
+        'You are $readable from the venue. Move within '
         '${session.radiusMeters.round()} m to check in.',
       );
     }

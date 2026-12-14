@@ -2,18 +2,19 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/geo.dart';
+import '../../domain/entities/location_fix.dart';
 import 'location_data_source.dart';
 
 class GeolocatorLocationDataSource implements LocationDataSource {
   const GeolocatorLocationDataSource();
 
   @override
-  Future<GeoCoordinate> currentPosition() async {
+  Future<LocationFix> currentPosition() async {
     final enabled = await Geolocator.isLocationServiceEnabled();
     if (!enabled) {
       throw const Failure(
         FailureKind.permissionDenied,
-        'Location services are off. Turn them on to check in at the venue.',
+        'Location services are off. Turn them on so we can place you on the map.',
       );
     }
     var permission = await Geolocator.checkPermission();
@@ -23,7 +24,7 @@ class GeolocatorLocationDataSource implements LocationDataSource {
     if (permission == LocationPermission.deniedForever) {
       throw const Failure(
         FailureKind.permissionPermanentlyDenied,
-        'Location is blocked for TalentLink. Enable it in system settings to check in.',
+        'Location is blocked for TalentLink. Enable it in your browser or system settings.',
       );
     }
     if (permission == LocationPermission.denied) {
@@ -32,6 +33,8 @@ class GeolocatorLocationDataSource implements LocationDataSource {
     final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
-    return GeoCoordinate(position.latitude, position.longitude);
+    return LocationFix(
+      coordinate: GeoCoordinate(position.latitude, position.longitude),
+    );
   }
 }

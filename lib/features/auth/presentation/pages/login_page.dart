@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/error_banner.dart';
@@ -177,9 +176,7 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                         const SizedBox(height: 24),
                         Text(
-                          AppConfig.useFirebase
-                              ? 'Connected to the GlobalTech Firebase project.'
-                              : 'Demo mode: no Firebase project configured. Use aya@globaltech.example with Talent123, or create your own account.',
+                          'Sign in with the work email your employer set up for you.',
                           style: theme.textTheme.bodySmall,
                           textAlign: TextAlign.center,
                         ),

@@ -16,12 +16,16 @@ class CheckInBloc extends Bloc<CheckInEvent, CheckInState> {
   Future<void> _onRequested(CheckInRequested event, Emitter<CheckInState> emit) async {
     emit(const CheckInState(status: CheckInStatus.locating));
     try {
-      final decision = await _checkInToSession(
+      final result = await _checkInToSession(
         userId: event.userId,
         session: event.session,
         alreadyCheckedIn: event.alreadyCheckedIn,
       );
-      emit(CheckInState(status: CheckInStatus.done, decision: decision));
+      emit(CheckInState(
+        status: CheckInStatus.done,
+        decision: result.decision,
+        fix: result.fix,
+      ));
     } on Failure catch (failure) {
       emit(CheckInState(status: CheckInStatus.error, errorMessage: failure.message));
     } catch (_) {
