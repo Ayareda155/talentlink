@@ -1,0 +1,37 @@
+{
+  "cohorts": [
+    {
+      "id": "cohort-cairo-01",
+      "title": "Clean Architecture in Flutter",
+      "trainer": "Nour El Din",
+      "venue": "GlobalTech Cairo Hub, Maadi",
+      "latitude": 29.9603,
+      "longitude": 31.2569,
+      "starts_at": "2026-12-15T10:00:00+02:00",
+      "ends_at": "2026-12-15T12:00:00+02:00",
+      "radius_meters": 150
+    },
+    {
+      "id": "cohort-alex-02",
+      "title": "Firebase for Enterprise Apps",
+      "trainer": "Mariam Fouad",
+      "venue": "GlobalTech Alexandria Office",
+      "latitude": 31.2001,
+      "longitude": 29.9187,
+      "starts_at": "2026-12-17T09:30:00+02:00",
+      "ends_at": "2026-12-17T11:30:00+02:00",
+      "radius_meters": 120
+    },
+    {
+      "id": "cohort-remote-03",
+      "title": "Product Thinking for Engineers",
+      "trainer": "James Carter",
+      "venue": "GlobalTech Dubai Silicon Oasis",
+      "latitude": 25.1212,
+      "longitude": 55.3793,
+      "starts_at": "2026-12-20T13:00:00+04:00",
+      "ends_at": "2026-12-20T15:00:00+04:00",
+      "radius_meters": 200
+    }
+  ]
+}

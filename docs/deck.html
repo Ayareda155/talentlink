@@ -1,0 +1,127 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@page { size: 297mm 167mm; margin: 0; }
+body { margin:0; font-family: 'DejaVu Sans', Arial, sans-serif; color:#10243a; }
+.slide { width: 297mm; height: 167mm; page-break-after: always; padding: 16mm 18mm; box-sizing: border-box; position: relative; }
+.slide:last-child { page-break-after: auto; }
+h1 { font-size: 30pt; margin: 0 0 4mm 0; color:#1b5e9b; }
+h2 { font-size: 21pt; margin: 0 0 5mm 0; color:#1b5e9b; }
+p, li { font-size: 13.5pt; line-height: 1.45; margin: 0 0 3mm 0; }
+ul { margin: 0 0 0 6mm; padding: 0; }
+.kicker { font-size: 12pt; letter-spacing: 2px; text-transform: uppercase; color:#6b7c93; margin-bottom: 6mm; }
+.footer { position: absolute; bottom: 8mm; left: 18mm; right: 18mm; font-size: 10pt; color:#8a9bb0; }
+.grid { display:flex; gap: 10mm; }
+.card { flex:1; background:#f2f6fa; border-left: 4px solid #1b5e9b; padding: 6mm; }
+.card h3 { margin: 0 0 2mm 0; font-size: 15pt; color:#10243a; }
+.card p { font-size: 12pt; margin:0; }
+.big { font-size: 44pt; color:#1b5e9b; margin: 0; }
+table { width:100%; border-collapse: collapse; font-size: 12pt; }
+td, th { border-bottom: 1px solid #d6e0ea; padding: 2.5mm 2mm; text-align: left; }
+</style></head><body>
+
+<div class="slide">
+  <div class="kicker">GlobalTech Industries - TalentLink capstone</div>
+  <h1>TalentLink</h1>
+  <p style="font-size:16pt; color:#38506b;">A mobile learning hub that people actually open, with attendance the talent team can trust.</p>
+  <div class="footer">Prepared for James Carter, VP Product &nbsp;&nbsp; 1 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>The problem</h2>
+  <ul>
+    <li>The legacy web portal is slow and desktop-shaped, so engagement is low.</li>
+    <li>Mandatory in-person cohort sessions have no reliable attendance record.</li>
+    <li>Employees have to remember passwords for a tool they rarely use.</li>
+    <li>Management sees no live view of who is progressing.</li>
+  </ul>
+  <div class="footer">TalentLink &nbsp;&nbsp; 2 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>What we built</h2>
+  <div class="grid">
+    <div class="card"><h3>Sign in fast</h3><p>Email and password through Firebase Auth, then Face ID or fingerprint on return visits.</p></div>
+    <div class="card"><h3>See progress live</h3><p>Module completion is written to Firestore and streamed back, so the dashboard is never stale.</p></div>
+    <div class="card"><h3>Prove attendance</h3><p>GPS check-in against a venue radius, with the distance shown when someone is too far away.</p></div>
+  </div>
+  <div class="footer">TalentLink &nbsp;&nbsp; 3 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Architecture in one picture</h2>
+  <p>Presentation depends on domain contracts. Domain holds entities, use cases and pure policies. Data holds Firebase and REST implementations. One composition root decides which implementation runs.</p>
+  <div class="grid">
+    <div class="card"><h3>presentation</h3><p>LoginPage, HomePage, CheckInPage, AuthBloc, LearningBloc, CheckInBloc</p></div>
+    <div class="card"><h3>domain</h3><p>AppUser, CohortSession, LearningModule, CheckInPolicy, use cases</p></div>
+    <div class="card"><h3>data</h3><p>FirebaseAuthDataSource, FirestoreProgressDataSource, GeolocatorLocationDataSource</p></div>
+  </div>
+  <div class="footer">TalentLink &nbsp;&nbsp; 4 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Data model</h2>
+  <table>
+    <tr><th>Path</th><th>What it holds</th></tr>
+    <tr><td>users/{uid}</td><td>Email, display name, photo URL, biometric preference</td></tr>
+    <tr><td>users/{uid}/module_progress/{moduleId}</td><td>completed, completed_at, streamed to the dashboard</td></tr>
+    <tr><td>check_ins/{eventId}_{uid}</td><td>Coordinates, distance in metres, timestamp</td></tr>
+  </table>
+  <p style="margin-top:6mm;">The compound document id makes a duplicate check-in impossible without a transaction.</p>
+  <div class="footer">TalentLink &nbsp;&nbsp; 5 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Device features</h2>
+  <ul>
+    <li><b>image_picker</b> for camera and gallery profile photos, wrapped so widgets never touch the plugin.</li>
+    <li><b>local_auth</b> for Face ID and fingerprint, using the refresh token Firebase already keeps on device.</li>
+    <li><b>geolocator</b> for the check-in position, with a specific message for each permission state.</li>
+    <li>Permissions declared in the Android manifest and the iOS Info.plist, including the Apple usage strings.</li>
+  </ul>
+  <div class="footer">TalentLink &nbsp;&nbsp; 6 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Check-in rules that hold up</h2>
+  <p>Pure Dart policy, no plugins, so every branch is unit tested: inside the radius, too far, too early, too late, already checked in.</p>
+  <div class="grid">
+    <div class="card"><h3>Window</h3><p>Opens 30 minutes before the session and closes 30 minutes after the start.</p></div>
+    <div class="card"><h3>Radius</h3><p>Per event, from the catalogue, defaulting to 150 metres.</p></div>
+    <div class="card"><h3>Feedback</h3><p>"You are 1,240 m from the venue. Move within 150 m to check in."</p></div>
+  </div>
+  <div class="footer">TalentLink &nbsp;&nbsp; 7 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Evidence</h2>
+  <div class="grid">
+    <div class="card"><h3 class="big">14</h3><p>tests passing across validation, check-in policy, distance maths and catalogue parsing</p></div>
+    <div class="card"><h3 class="big">0</h3><p>analyzer errors across 60+ Dart files</p></div>
+    <div class="card"><h3 class="big">OK</h3><p>web build completes and the login screen renders</p></div>
+  </div>
+  <div class="footer">TalentLink &nbsp;&nbsp; 8 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Trade-offs</h2>
+  <ul>
+    <li>Firebase over a custom backend: no server to run, real-time listeners for free.</li>
+    <li>A demo backend beside the real one: more code, but the app runs and is testable before a project exists.</li>
+    <li>Maps behind a config flag: no fake map when the key is missing, just coordinates and the radius.</li>
+    <li>BLoC only: one state mechanism, so ownership of state is never ambiguous.</li>
+  </ul>
+  <div class="footer">TalentLink &nbsp;&nbsp; 9 / 10</div>
+</div>
+
+<div class="slide">
+  <h2>Next steps</h2>
+  <ul>
+    <li>Create the GlobalTech Firebase project, run flutterfire configure, enable email sign-in.</li>
+    <li>Test biometrics, camera and GPS on a physical Android and iOS device.</li>
+    <li>Publish the REST catalogue endpoint and swap the mock data source.</li>
+    <li>Add the employer-facing attendance report behind a role check.</li>
+  </ul>
+  <div class="footer">TalentLink &nbsp;&nbsp; 10 / 10</div>
+</div>
+
+</body></html>
