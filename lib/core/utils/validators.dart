@@ -13,6 +13,13 @@ class Validators {
     return null;
   }
 
+  static String? fullName(String? value) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return 'Enter your full name.';
+    if (text.length < 2) return 'Enter your full name.';
+    return null;
+  }
+
   static String? password(String? value) {
     final text = value ?? '';
     if (text.isEmpty) return 'Enter your password.';

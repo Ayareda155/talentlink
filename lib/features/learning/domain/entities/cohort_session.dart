@@ -25,11 +25,12 @@ class CohortSession extends Equatable {
   final DateTime endsAt;
   final double radiusMeters;
 
-  bool get isOpen {
-    final now = DateTime.now();
-    return now.isAfter(startsAt.subtract(AppConfig.checkInOpensBefore)) &&
-        now.isBefore(startsAt.add(AppConfig.checkInClosesAfter));
-  }
+  bool get isOpen => isOpenAt(DateTime.now());
+
+  /// Whether check-in is inside the window for a given moment.
+  bool isOpenAt(DateTime moment) =>
+      moment.isAfter(startsAt.subtract(AppConfig.checkInOpensBefore)) &&
+      moment.isBefore(startsAt.add(AppConfig.checkInClosesAfter));
 
   @override
   List<Object?> get props =>

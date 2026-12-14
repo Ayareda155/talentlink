@@ -1,10 +1,12 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:local_auth/local_auth.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/biometric_capability.dart';
 import 'auth_data_source.dart';
 
 /// Thin wrapper over Firebase Authentication. All Firebase exceptions are
@@ -38,16 +40,61 @@ class FirebaseAuthDataSource implements AuthDataSource {
   }
 
   @override
+  Future<AppUser> signUpWithEmail({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      final user = credential.user!;
+      if (displayName.trim().isNotEmpty) {
+        await user.updateDisplayName(displayName.trim());
+        await user.reload();
+      }
+      return _map(_auth.currentUser ?? user);
+    } on fb.FirebaseAuthException catch (error) {
+      throw _translate(error);
+    }
+  }
+
+  @override
   Future<void> signOut() => _auth.signOut();
 
   @override
-  Future<bool> canUseBiometrics() async {
+  Future<BiometricCapability> canUseBiometrics() async {
+    if (kIsWeb) {
+      return const BiometricCapability(
+        BiometricStatus.unsupportedBrowser,
+        'Fingerprint and Face ID need the phone app. A browser cannot read your '
+        'device sensor, so this stays off on the web demo.',
+      );
+    }
     try {
       final supported = await _localAuth.isDeviceSupported();
       final enrolled = await _localAuth.canCheckBiometrics;
-      return supported && enrolled;
-    } on Exception {
-      return false;
+      if (!supported || !enrolled) {
+        return const BiometricCapability(
+          BiometricStatus.unavailableDevice,
+          'This device has no Face ID or fingerprint set up yet.',
+        );
+      }
+      if (_auth.currentUser == null) {
+        return const BiometricCapability(
+          BiometricStatus.firstSignInNeeded,
+          'Sign in with your password once, then Face ID or fingerprint unlocks '
+          'this device.',
+        );
+      }
+      return const BiometricCapability.available();
+    } catch (_) {
+      return const BiometricCapability(
+        BiometricStatus.unavailableDevice,
+        'Face ID or fingerprint is not available on this device.',
+      );
     }
   }
 
@@ -73,7 +120,11 @@ class FirebaseAuthDataSource implements AuthDataSource {
   }
 
   @override
-  Future<AppUser> updateProfile({String? displayName, String? photoPath}) async {
+  Future<AppUser> updateProfile({
+    String? displayName,
+    String? photoPath,
+    Uint8List? photoBytes,
+  }) async {
     final user = _auth.currentUser;
     if (user == null) throw Failure.invalidCredentials();
     if (displayName != null) await user.updateDisplayName(displayName);
@@ -91,7 +142,9 @@ class FirebaseAuthDataSource implements AuthDataSource {
         email: user.email ?? '',
         displayName: user.displayName,
         photoUrl: user.photoURL,
-        biometricsEnabled: Platform.isAndroid || Platform.isIOS,
+        biometricsEnabled: !kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.android ||
+                defaultTargetPlatform == TargetPlatform.iOS),
       );
 
   Failure _translate(fb.FirebaseAuthException error) {

@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/validators.dart';
 import '../entities/app_user.dart';
+import '../entities/biometric_capability.dart';
 import '../repositories/auth_repository.dart';
 
 /// Signs in with email and password after validating the input.
@@ -20,6 +23,29 @@ class SignInWithEmail {
   }
 }
 
+/// Creates an account after validating name, email and password.
+class SignUpWithEmail {
+  const SignUpWithEmail(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<AppUser> call(String name, String email, String password) {
+    final nameError = Validators.fullName(name);
+    if (nameError != null) throw Failure(FailureKind.invalidCredentials, nameError);
+    final emailError = Validators.email(email);
+    if (emailError != null) throw Failure(FailureKind.invalidCredentials, emailError);
+    final passwordError = Validators.password(password);
+    if (passwordError != null) {
+      throw Failure(FailureKind.invalidCredentials, passwordError);
+    }
+    return _repository.signUpWithEmail(
+      displayName: name.trim(),
+      email: email.trim(),
+      password: password,
+    );
+  }
+}
+
 /// Uses device biometrics to restore the last session.
 class SignInWithBiometrics {
   const SignInWithBiometrics(this._repository);
@@ -34,7 +60,7 @@ class CanUseBiometrics {
 
   final AuthRepository _repository;
 
-  Future<bool> call() => _repository.canUseBiometrics();
+  Future<BiometricCapability> call() => _repository.canUseBiometrics();
 }
 
 class SignOut {
@@ -58,6 +84,14 @@ class UpdateProfile {
 
   final AuthRepository _repository;
 
-  Future<AppUser> call({String? displayName, String? photoPath}) =>
-      _repository.updateProfile(displayName: displayName, photoPath: photoPath);
+  Future<AppUser> call({
+    String? displayName,
+    String? photoPath,
+    Uint8List? photoBytes,
+  }) =>
+      _repository.updateProfile(
+        displayName: displayName,
+        photoPath: photoPath,
+        photoBytes: photoBytes,
+      );
 }

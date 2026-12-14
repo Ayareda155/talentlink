@@ -38,6 +38,7 @@ class CheckInPage extends StatelessWidget {
         appBar: AppBar(title: const Text('Venue check-in')),
         body: BlocBuilder<CheckInBloc, CheckInState>(
           builder: (context, state) {
+            final checkedIn = alreadyCheckedIn || (state.decision?.allowed ?? false);
             return ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -51,9 +52,9 @@ class CheckInPage extends StatelessWidget {
                 _StatusCard(state: state, radius: session.radiusMeters),
                 const SizedBox(height: 20),
                 PrimaryButton(
-                  label: alreadyCheckedIn ? 'Already checked in' : 'Check in here',
+                  label: checkedIn ? 'Checked in' : 'Check in here',
                   busy: state.busy,
-                  onPressed: alreadyCheckedIn
+                  onPressed: checkedIn
                       ? null
                       : () => context.read<CheckInBloc>().add(
                             CheckInRequested(

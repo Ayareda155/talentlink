@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/biometric_capability.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_data_source.dart';
 
@@ -21,14 +24,26 @@ class AuthRepositoryImpl implements AuthRepository {
     } on Failure {
       rethrow;
     } catch (error) {
-      final text = error.toString();
-      if (text.contains('invalid-credential') ||
-          text.contains('wrong-password') ||
-          text.contains('user-not-found')) {
-        throw Failure.invalidCredentials();
-      }
-      if (text.contains('network')) throw Failure.network();
-      throw Failure.unknown();
+      throw _translate(error);
+    }
+  }
+
+  @override
+  Future<AppUser> signUpWithEmail({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      return await _dataSource.signUpWithEmail(
+        displayName: displayName,
+        email: email,
+        password: password,
+      );
+    } on Failure {
+      rethrow;
+    } catch (error) {
+      throw _translate(error);
     }
   }
 
@@ -36,7 +51,16 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() => _dataSource.signOut();
 
   @override
-  Future<bool> canUseBiometrics() => _dataSource.canUseBiometrics();
+  Future<BiometricCapability> canUseBiometrics() async {
+    try {
+      return await _dataSource.canUseBiometrics();
+    } catch (_) {
+      return const BiometricCapability(
+        BiometricStatus.unavailableDevice,
+        'Face ID or fingerprint is not available on this device.',
+      );
+    }
+  }
 
   @override
   Future<AppUser> signInWithBiometrics() async {
@@ -53,6 +77,34 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AppUser> updateProfile({String? displayName, String? photoPath}) =>
-      _dataSource.updateProfile(displayName: displayName, photoPath: photoPath);
+  Future<AppUser> updateProfile({
+    String? displayName,
+    String? photoPath,
+    Uint8List? photoBytes,
+  }) =>
+      _dataSource.updateProfile(
+        displayName: displayName,
+        photoPath: photoPath,
+        photoBytes: photoBytes,
+      );
+
+  Failure _translate(Object error) {
+    final text = error.toString();
+    if (text.contains('invalid-credential') ||
+        text.contains('wrong-password') ||
+        text.contains('user-not-found')) {
+      return Failure.invalidCredentials();
+    }
+    if (text.contains('email-already-in-use')) {
+      return const Failure(
+        FailureKind.emailAlreadyInUse,
+        'That email already has an account. Sign in instead.',
+      );
+    }
+    if (text.contains('weak-password')) {
+      return const Failure(FailureKind.weakPassword, 'Choose a stronger password.');
+    }
+    if (text.contains('network')) return Failure.network();
+    return Failure.unknown();
+  }
 }

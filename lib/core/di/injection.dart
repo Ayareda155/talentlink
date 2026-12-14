@@ -6,6 +6,7 @@ import 'package:local_auth/local_auth.dart';
 
 import '../../features/auth/data/datasources/auth_data_source.dart';
 import '../../features/auth/data/datasources/demo_auth_data_source.dart';
+import '../../features/auth/data/datasources/demo_store.dart';
 import '../../features/auth/data/datasources/firebase_auth_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -57,7 +58,7 @@ Future<void> configureDependencies({bool useFirebase = AppConfig.useFirebase}) a
     firestoreCheckIns = FirestoreCheckInDataSource(FirebaseFirestore.instance);
     demoCheckIns = null;
   } else {
-    authDataSource = DemoAuthDataSource();
+    authDataSource = DemoAuthDataSource(store: await DemoStore.open());
     progressDataSource = DemoProgressDataSource();
     catalogueDataSource = const MockRestCatalogueDataSource();
     locationDataSource = const DemoLocationDataSource();
@@ -79,6 +80,7 @@ Future<void> configureDependencies({bool useFirebase = AppConfig.useFirebase}) a
     )
     ..registerLazySingleton<CheckInPolicy>(() => const CheckInPolicy())
     ..registerLazySingleton<SignInWithEmail>(() => SignInWithEmail(getIt()))
+    ..registerLazySingleton<SignUpWithEmail>(() => SignUpWithEmail(getIt()))
     ..registerLazySingleton<SignInWithBiometrics>(() => SignInWithBiometrics(getIt()))
     ..registerLazySingleton<CanUseBiometrics>(() => CanUseBiometrics(getIt()))
     ..registerLazySingleton<SignOut>(() => SignOut(getIt()))
@@ -92,6 +94,7 @@ Future<void> configureDependencies({bool useFirebase = AppConfig.useFirebase}) a
       () => AuthBloc(
         watchAuthState: getIt(),
         signInWithEmail: getIt(),
+        signUpWithEmail: getIt(),
         signInWithBiometrics: getIt(),
         canUseBiometrics: getIt(),
         signOut: getIt(),

@@ -45,6 +45,7 @@ dependencies:
   local_auth: ^3.0.3
   geolocator: ^14.2.0
   http: ^1.7.0
+  shared_preferences: ^2.5.3
   google_maps_flutter: ^2.20.1
 
 dev_dependencies:

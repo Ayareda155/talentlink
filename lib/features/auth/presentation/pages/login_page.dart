@@ -19,11 +19,14 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isSignUp = false;
 
   @override
   void dispose() {
+    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -31,12 +34,24 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    context.read<AuthBloc>().add(
-          AuthSignInSubmitted(
-            _emailController.text.trim(),
-            _passwordController.text,
-          ),
-        );
+    final bloc = context.read<AuthBloc>();
+    if (_isSignUp) {
+      bloc.add(AuthSignUpSubmitted(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _passwordController.text,
+      ));
+      return;
+    }
+    bloc.add(AuthSignInSubmitted(
+      _emailController.text.trim(),
+      _passwordController.text,
+    ));
+  }
+
+  void _toggleMode() {
+    setState(() => _isSignUp = !_isSignUp);
+    context.read<AuthBloc>().add(const AuthErrorDismissed());
   }
 
   @override
@@ -69,7 +84,9 @@ class _LoginPageState extends State<LoginPage> {
                         Text('TalentLink', style: theme.textTheme.headlineMedium),
                         const SizedBox(height: 6),
                         Text(
-                          'Your GlobalTech learning hub',
+                          _isSignUp
+                              ? 'Create your GlobalTech learning account'
+                              : 'Your GlobalTech learning hub',
                           style: theme.textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 28),
@@ -81,6 +98,17 @@ class _LoginPageState extends State<LoginPage> {
                                 .add(const AuthErrorDismissed()),
                           ),
                           const SizedBox(height: 16),
+                        ],
+                        if (_isSignUp) ...[
+                          AppTextField(
+                            label: 'Full name',
+                            controller: _nameController,
+                            validator: Validators.fullName,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.name],
+                            prefixIcon: Icons.person_outline,
+                          ),
+                          const SizedBox(height: 14),
                         ],
                         AppTextField(
                           label: 'Work email',
@@ -104,12 +132,21 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 22),
                         PrimaryButton(
-                          label: 'Sign in',
+                          label: _isSignUp ? 'Create account' : 'Sign in',
                           busy: state.isBusy,
                           onPressed: _submit,
                         ),
-                        if (state.canUseBiometrics) ...[
-                          const SizedBox(height: 12),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: state.isBusy ? null : _toggleMode,
+                          child: Text(
+                            _isSignUp
+                                ? 'I already have an account'
+                                : 'New here? Create an account',
+                          ),
+                        ),
+                        if (!_isSignUp && state.biometrics.isAvailable) ...[
+                          const SizedBox(height: 4),
                           OutlinedButton.icon(
                             onPressed: state.isBusy
                                 ? null
@@ -119,12 +156,30 @@ class _LoginPageState extends State<LoginPage> {
                             icon: const Icon(Icons.fingerprint),
                             label: const Text('Use Face ID or fingerprint'),
                           ),
+                        ] else ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.fingerprint,
+                                size: 18,
+                                color: theme.colorScheme.outline,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  state.biometrics.message,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                         const SizedBox(height: 24),
                         Text(
                           AppConfig.useFirebase
                               ? 'Connected to the GlobalTech Firebase project.'
-                              : 'Demo mode: no Firebase project configured. Use aya@globaltech.example with Talent123.',
+                              : 'Demo mode: no Firebase project configured. Use aya@globaltech.example with Talent123, or create your own account.',
                           style: theme.textTheme.bodySmall,
                           textAlign: TextAlign.center,
                         ),

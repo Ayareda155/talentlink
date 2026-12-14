@@ -12,12 +12,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({
     required WatchAuthState watchAuthState,
     required SignInWithEmail signInWithEmail,
+    required SignUpWithEmail signUpWithEmail,
     required SignInWithBiometrics signInWithBiometrics,
     required CanUseBiometrics canUseBiometrics,
     required SignOut signOut,
     required UpdateProfile updateProfile,
   })  : _watchAuthState = watchAuthState,
         _signInWithEmail = signInWithEmail,
+        _signUpWithEmail = signUpWithEmail,
         _signInWithBiometrics = signInWithBiometrics,
         _canUseBiometrics = canUseBiometrics,
         _signOut = signOut,
@@ -26,6 +28,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthStarted>(_onStarted);
     on<AuthUserChanged>(_onUserChanged);
     on<AuthSignInSubmitted>(_onSignInSubmitted);
+    on<AuthSignUpSubmitted>(_onSignUpSubmitted);
     on<AuthBiometricRequested>(_onBiometricRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
     on<AuthProfilePhotoChanged>(_onPhotoChanged);
@@ -34,6 +37,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   final WatchAuthState _watchAuthState;
   final SignInWithEmail _signInWithEmail;
+  final SignUpWithEmail _signUpWithEmail;
   final SignInWithBiometrics _signInWithBiometrics;
   final CanUseBiometrics _canUseBiometrics;
   final SignOut _signOut;
@@ -42,7 +46,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final biometrics = await _canUseBiometrics();
-    emit(state.copyWith(canUseBiometrics: biometrics));
+    emit(state.copyWith(biometrics: biometrics));
     await _subscription?.cancel();
     _subscription = _watchAuthState().listen(
       (user) => add(AuthUserChanged(user)),
@@ -76,6 +80,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  Future<void> _onSignUpSubmitted(
+    AuthSignUpSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(status: AuthStatus.signingIn, clearError: true));
+    try {
+      final user = await _signUpWithEmail(event.name, event.email, event.password);
+      emit(state.copyWith(status: AuthStatus.signedIn, user: user));
+    } on Failure catch (failure) {
+      emit(state.copyWith(status: AuthStatus.signedOut, errorMessage: failure.message));
+    } catch (_) {
+      emit(state.copyWith(
+        status: AuthStatus.signedOut,
+        errorMessage: 'We could not create the account. Please try again.',
+      ));
+    }
+  }
+
   Future<void> _onBiometricRequested(
     AuthBiometricRequested event,
     Emitter<AuthState> emit,
@@ -93,8 +115,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthProfilePhotoChanged event,
     Emitter<AuthState> emit,
   ) async {
+    final current = state.user;
+    if (current != null) {
+      // Show the picked photo straight away, then persist it.
+      emit(state.copyWith(
+        user: current.copyWith(photoBytes: event.photoBytes),
+        clearError: true,
+      ));
+    }
     try {
-      final user = await _updateProfile(photoPath: event.photoPath);
+      final user = await _updateProfile(photoBytes: event.photoBytes);
       emit(state.copyWith(user: user, clearError: true));
     } catch (_) {
       emit(state.copyWith(errorMessage: 'We could not save that photo. Try again.'));

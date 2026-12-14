@@ -17,11 +17,26 @@ class ProfilePage extends StatelessWidget {
 
   Future<void> _pick(BuildContext context, {required bool camera}) async {
     final service = getIt<AvatarPickerService>();
-    final path = camera
-        ? await service.pickFromCamera()
-        : await service.pickFromGallery();
-    if (path == null || !context.mounted) return;
-    context.read<AuthBloc>().add(AuthProfilePhotoChanged(path));
+    final bloc = context.read<AuthBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picked = camera
+          ? await service.pickFromCamera()
+          : await service.pickFromGallery();
+      if (picked == null) return;
+      bloc.add(AuthProfilePhotoChanged(picked.bytes));
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'We could not open your camera or photos here. Try the other '
+              'button, or allow photo access in your settings.',
+            ),
+          ),
+        );
+    }
   }
 
   @override
@@ -35,7 +50,7 @@ class ProfilePage extends StatelessWidget {
           children: [
             AvatarPicker(
               name: current.firstName,
-              photoPath: current.photoUrl,
+              photoBytes: current.photoBytes,
               onPickGallery: () => _pick(context, camera: false),
               onPickCamera: () => _pick(context, camera: true),
             ),
@@ -59,11 +74,7 @@ class ProfilePage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.fingerprint),
                 title: const Text('Biometric sign-in'),
-                subtitle: Text(
-                  state.canUseBiometrics
-                      ? 'Enabled on this device for faster return visits.'
-                      : 'Set up Face ID or fingerprint in your device settings to use this.',
-                ),
+                subtitle: Text(state.biometrics.message),
               ),
             ),
             const SizedBox(height: 12),

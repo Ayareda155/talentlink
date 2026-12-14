@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 sealed class AuthEvent extends Equatable {
@@ -21,6 +23,17 @@ class AuthSignInSubmitted extends AuthEvent {
   List<Object?> get props => [email, password];
 }
 
+class AuthSignUpSubmitted extends AuthEvent {
+  const AuthSignUpSubmitted(this.name, this.email, this.password);
+
+  final String name;
+  final String email;
+  final String password;
+
+  @override
+  List<Object?> get props => [name, email, password];
+}
+
 class AuthBiometricRequested extends AuthEvent {
   const AuthBiometricRequested();
 }
@@ -39,12 +52,12 @@ class AuthUserChanged extends AuthEvent {
 }
 
 class AuthProfilePhotoChanged extends AuthEvent {
-  const AuthProfilePhotoChanged(this.photoPath);
+  const AuthProfilePhotoChanged(this.photoBytes);
 
-  final String photoPath;
+  final Uint8List photoBytes;
 
   @override
-  List<Object?> get props => [photoPath];
+  List<Object?> get props => [photoBytes];
 }
 
 class AuthErrorDismissed extends AuthEvent {

@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:talentlink/features/auth/domain/entities/app_user.dart';
+import 'package:talentlink/features/auth/domain/entities/biometric_capability.dart';
 import 'package:talentlink/features/auth/domain/repositories/auth_repository.dart';
 import 'package:talentlink/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:talentlink/features/auth/presentation/bloc/auth_bloc.dart';
@@ -13,7 +16,8 @@ class _FakeAuthRepository implements AuthRepository {
   Stream<AppUser?> authStateChanges() => const Stream<AppUser?>.empty();
 
   @override
-  Future<bool> canUseBiometrics() async => true;
+  Future<BiometricCapability> canUseBiometrics() async =>
+      const BiometricCapability.available();
 
   @override
   Future<AppUser> signInWithBiometrics() async => throw UnimplementedError();
@@ -23,10 +27,22 @@ class _FakeAuthRepository implements AuthRepository {
       throw UnimplementedError();
 
   @override
+  Future<AppUser> signUpWithEmail({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> signOut() async {}
 
   @override
-  Future<AppUser> updateProfile({String? displayName, String? photoPath}) async =>
+  Future<AppUser> updateProfile({
+    String? displayName,
+    String? photoPath,
+    Uint8List? photoBytes,
+  }) async =>
       throw UnimplementedError();
 }
 
@@ -40,6 +56,7 @@ void main() {
     final bloc = AuthBloc(
       watchAuthState: WatchAuthState(repository),
       signInWithEmail: SignInWithEmail(repository),
+      signUpWithEmail: SignUpWithEmail(repository),
       signInWithBiometrics: SignInWithBiometrics(repository),
       canUseBiometrics: CanUseBiometrics(repository),
       signOut: SignOut(repository),
@@ -58,6 +75,7 @@ void main() {
 
     expect(find.text('TalentLink'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('New here? Create an account'), findsOneWidget);
     expect(find.text('Use Face ID or fingerprint'), findsOneWidget);
 
     await expectLater(
