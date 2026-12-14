@@ -73,8 +73,8 @@ class EventCard extends StatelessWidget {
                       ),
                     ),
                     FilledButton.tonal(
-                      onPressed: open ? onCheckIn : null,
-                      child: Text(open ? 'Check in' : 'Not open yet'),
+                      onPressed: onCheckIn,
+                      child: const Text('Check in'),
                     ),
                   ],
                 ),
