@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../learning/domain/entities/cohort_session.dart';
 import '../../domain/usecases/check_in_to_session.dart';
@@ -26,7 +27,7 @@ class CheckInPage extends StatelessWidget {
     final theme = Theme.of(context);
     return BlocProvider(
       create: (context) => CheckInBloc(
-        context.read<CheckInToSession>(),
+        getIt<CheckInToSession>(),
       )..add(
           CheckInRequested(
             userId: userId,
